@@ -277,3 +277,4 @@ This platform represents a modern approach to civic engagement, connecting citiz
 **Ready to get started?** Open `index.html` and begin exploring the platform, or dive into `debug/DEBUG.md` for development guidance.
 
 *For technical integration details, see `SUPABASE_INTEGRATION.md` for complete database setup and API documentation.*
+Author - Deepanshu
