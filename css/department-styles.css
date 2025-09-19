@@ -1,0 +1,303 @@
+/* ===================================
+   DEPARTMENT PORTAL STYLES
+   Department login and dashboard UI
+   ================================== */
+
+:root {
+  --dept-primary-color: #1d4ed8; /* default, overridden per department at runtime */
+}
+
+/* Department Login Page */
+.department-login-body {
+  background: linear-gradient(135deg, #0ea5e9 0%, #7c3aed 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.department-login-container {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 32px;
+  max-width: 1100px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.department-login-card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+  padding: 36px;
+}
+
+.department-login-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.department-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  background: #eef2ff;
+  color: #4f46e5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+
+.department-selection h3 {
+  margin: 0 0 12px 0;
+  color: #111827;
+}
+
+.department-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.department-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px;
+  background: #f9fafb;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.department-card:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+}
+
+.dept-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.dept-icon.pwd { background: #dc2626; }
+.dept-icon.water { background: #0891b2; }
+.dept-icon.electricity { background: #f59e0b; }
+.dept-icon.sanitation { background: #10b981; }
+.dept-icon.health { background: #ef4444; }
+.dept-icon.transport { background: #8b5cf6; }
+
+.dept-info h4 {
+  margin: 0 0 2px 0;
+  font-size: 14px;
+  color: #111827;
+}
+
+.dept-info p {
+  margin: 0;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.department-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.selected-dept-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.selected-dept-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.dept-login-btn {
+  background: var(--dept-primary-color);
+  border: none;
+}
+
+.back-to-selection {
+  background: #f3f4f6;
+  color: #111827;
+  border: 1px solid #e5e7eb;
+}
+
+.department-login-info {
+  color: white;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.jharkhand-info {
+  text-align: center;
+}
+
+.state-emblem {
+  width: 54px; height: 54px; margin: 8px auto; border-radius: 12px;
+  background: rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.department-info {
+  background: rgba(255,255,255,0.08);
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.department-info h4 {
+  margin: 0 0 8px 0;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.department-info p {
+  margin: 0;
+  color: rgba(255,255,255,0.8);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.districts-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.district-tag { background: rgba(255,255,255,0.1); padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+
+/* Department Dashboard */
+.department-body { background: #f8fafc; }
+
+.dept-header {
+  position: sticky;
+  top: 0; z-index: 900;
+  display: flex; align-items: center; justify-content: space-between;
+  background: #ffffff; border-bottom: 1px solid #e5e7eb; height: 64px; padding: 0 20px;
+}
+
+.dept-brand { display: flex; align-items: center; gap: 10px; }
+
+.dept-logo {
+  width: 40px; height: 40px; border-radius: 10px; background: #e0e7ff; color: #4f46e5;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.dept-name { font-weight: 700; color: #0f172a; }
+.dept-subtitle { font-size: 12px; color: #64748b; }
+
+.district-selector { display: flex; align-items: center; gap: 8px; }
+.district-selector label { font-size: 12px; color: #64748b; }
+
+.dept-profile { position: relative; }
+.profile-trigger { background: none; border: 1px solid #e5e7eb; border-radius: 999px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; }
+.profile-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--dept-primary-color); color: #fff; display: flex; align-items: center; justify-content: center; }
+.profile-info { display: none; }
+
+/* Overview */
+.dept-main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+.overview-header { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 12px; }
+
+.dept-metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 16px; }
+.dept-metric-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; display: flex; gap: 12px; align-items: center; }
+
+.metric-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
+.metric-icon.pending { background: #f59e0b; }
+.metric-icon.in-progress { background: #3b82f6; }
+.metric-icon.resolved { background: #10b981; }
+.metric-icon.avg-time { background: #8b5cf6; }
+
+/* District overview */
+.district-overview { margin-top: 18px; }
+.district-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 12px; }
+.district-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; }
+.district-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.district-total { font-size: 12px; color: #64748b; }
+.district-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.district-stat { background: #f8fafc; border-radius: 8px; padding: 8px; text-align: center; }
+.district-stat .stat-number { font-weight: 700; }
+.district-stat.pending .stat-number { color: #f59e0b; }
+.district-stat.in-progress .stat-number { color: #3b82f6; }
+.district-stat.resolved .stat-number { color: #10b981; }
+
+/* Filters */
+.dept-filter-bar { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin: 12px 0; }
+
+/* Issues list */
+.issues-table-container { overflow-x: auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; }
+.dept-table { width: 100%; border-collapse: collapse; }
+.dept-table th, .dept-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+.dept-table thead { background: #f8fafc; }
+
+.district-badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #eef2ff; color: #3730a3; }
+
+.dept-pagination { display: flex; justify-content: center; padding: 12px; }
+
+/* District view cards */
+.district-section { margin-bottom: 18px; }
+.district-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.district-issues-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 12px; }
+
+.dept-issue-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; cursor: pointer; transition: box-shadow .2s ease; }
+.dept-issue-card:hover { box-shadow: 0 10px 24px rgba(0,0,0,0.08); }
+.issue-priority-bar { height: 4px; }
+.issue-priority-bar.priority-emergency { background: #dc2626; }
+.issue-priority-bar.priority-high { background: #ea580c; }
+.issue-priority-bar.priority-medium { background: #ca8a04; }
+.issue-priority-bar.priority-low { background: #16a34a; }
+
+.issue-card-content { padding: 12px; }
+.issue-card-header { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+.issue-card-header h5 { margin: 0; font-size: 14px; color: #0f172a; }
+.issue-card-details { font-size: 12px; color: #64748b; display: grid; gap: 4px; margin-top: 6px; }
+.issue-card-actions { margin-top: 10px; }
+
+/* Modals */
+.dept-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all .2s ease; }
+.dept-modal.show { opacity: 1; visibility: visible; }
+
+/* Reuse admin-styles modal-content classes */
+
+/* Quick actions */
+.dept-quick-actions { position: fixed; right: 16px; bottom: 16px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; width: 300px; box-shadow: 0 10px 24px rgba(0,0,0,0.12); }
+.quick-actions-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; }
+.quick-actions-content { padding: 10px; display: grid; gap: 8px; }
+.quick-action { display: flex; gap: 8px; align-items: center; justify-content: flex-start; padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; cursor: pointer; }
+.quick-action:hover { background: #eef2ff; border-color: var(--dept-primary-color); }
+.collapse-toggle { background: none; border: none; cursor: pointer; color: #64748b; }
+
+/* Responsive */
+@media (max-width: 960px) {
+  .department-login-container { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .dept-filter-bar { flex-direction: column; align-items: stretch; }
+  .dept-quick-actions { width: calc(100% - 32px); }
+}
+

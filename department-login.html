@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Login - Civic Reporter</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/admin-styles.css">
+    <link rel="stylesheet" href="css/department-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="department-login-body">
+    <div class="department-login-container">
+        <div class="department-login-card">
+            <div class="department-login-header">
+                <div class="department-logo" id="departmentLogo">
+                    <i class="fas fa-building"></i>
+                </div>
+                <h1>Department Portal</h1>
+                <p>Jharkhand Government Department Access</p>
+            </div>
+            
+            <!-- Department Selection -->
+            <div class="department-selection" id="departmentSelection">
+                <h3>Select Your Department</h3>
+                <div class="department-grid">
+                    <div class="department-card" data-dept="pwd" onclick="selectDepartment('pwd')">
+                        <div class="dept-icon pwd">
+                            <i class="fas fa-road"></i>
+                        </div>
+                        <div class="dept-info">
+                            <h4>Public Works Department</h4>
+                            <p>Roads, Bridges, Infrastructure</p>
+                        </div>
+                    </div>
+                    
+                    <div class="department-card" data-dept="water" onclick="selectDepartment('water')">
+                        <div class="dept-icon water">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <div class="dept-info">
+                            <h4>Water Supply Department</h4>
+                            <p>Water Supply, Pipelines, Quality</p>
+                        </div>
+                    </div>
+                    
+                    <div class="department-card" data-dept="electricity" onclick="selectDepartment('electricity')">
+                        <div class="dept-icon electricity">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="dept-info">
+                            <h4>Electricity Board</h4>
+                            <p>Power Supply, Street Lights</p>
+                        </div>
+                    </div>
+                    
+                    <div class="department-card" data-dept="sanitation" onclick="selectDepartment('sanitation')">
+                        <div class="dept-icon sanitation">
+                            <i class="fas fa-recycle"></i>
+                        </div>
+                        <div class="dept-info">
+                            <h4>Sanitation Department</h4>
+                            <p>Waste Management, Cleanliness</p>
+                        </div>
+                    </div>
+                    
+                    <div class="department-card" data-dept="health" onclick="selectDepartment('health')">
+                        <div class="dept-icon health">
+                            <i class="fas fa-hospital"></i>
+                        </div>
+                        <div class="dept-info">
+                            <h4>Health Department</h4>
+                            <p>Public Health, Sanitation</p>
+                        </div>
+                    </div>
+                    
+                    <div class="department-card" data-dept="transport" onclick="selectDepartment('transport')">
+                        <div class="dept-icon transport">
+                            <i class="fas fa-bus"></i>
+                        </div>
+                        <div class="dept-info">
+                            <h4>Transport Department</h4>
+                            <p>Traffic, Public Transport</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Login Form -->
+            <form class="department-login-form" id="departmentLoginForm" onsubmit="handleDepartmentLogin(event)" style="display: none;">
+                <div class="selected-department" id="selectedDepartment">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+                
+                <div class="form-group">
+                    <label for="deptEmployeeId">Employee ID</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="deptEmployeeId" class="form-input" required 
+                               placeholder="Enter your Employee ID">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="deptPassword">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="deptPassword" class="form-input" required 
+                               placeholder="Enter your password">
+                        <button type="button" class="password-toggle" onclick="toggleDeptPasswordVisibility()">
+                            <i class="fas fa-eye" id="deptPasswordToggleIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="assignedDistrict">Assigned District</label>
+                    <select id="assignedDistrict" class="form-select" required>
+                        <option value="">Select District</option>
+                        <option value="ranchi">Ranchi</option>
+                        <option value="jamshedpur">Jamshedpur</option>
+                        <option value="dhanbad">Dhanbad</option>
+                        <option value="bokaro">Bokaro</option>
+                        <option value="hazaribagh">Hazaribagh</option>
+                        <option value="deoghar">Deoghar</option>
+                        <option value="giridih">Giridih</option>
+                        <option value="ramgarh">Ramgarh</option>
+                        <option value="chaibasa">Chaibasa</option>
+                        <option value="dumka">Dumka</option>
+                        <option value="all">All Districts (Supervisor)</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-large dept-login-btn" id="deptLoginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login to Department Portal
+                </button>
+                
+                <button type="button" class="btn btn-secondary btn-large back-to-selection" onclick="backToDepartmentSelection()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Department Selection
+                </button>
+            </form>
+            
+            <div class="department-login-footer">
+                <div class="back-to-site">
+                    <a href="index.html" class="btn btn-secondary btn-small">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Main Site
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Department Info Panel -->
+        <div class="department-login-info">
+            <div class="jharkhand-info">
+                <h3>Jharkhand Government</h3>
+                <div class="state-emblem">
+                    <i class="fas fa-landmark"></i>
+                </div>
+                <p>Departmental Portal for Civic Issue Management</p>
+            </div>
+            
+            <div class="department-info">
+                <h4>Authorized Personnel Only</h4>
+                <p>This portal is restricted to authorized government department officials only. Please use your official credentials to access the system.</p>
+            </div>
+            
+            <div class="district-coverage">
+                <h4>District Coverage:</h4>
+                <div class="districts-list">
+                    <span class="district-tag">Ranchi</span>
+                    <span class="district-tag">Jamshedpur</span>
+                    <span class="district-tag">Dhanbad</span>
+                    <span class="district-tag">Bokaro</span>
+                    <span class="district-tag">Hazaribagh</span>
+                    <span class="district-tag">Deoghar</span>
+                    <span class="district-tag">Giridih</span>
+                    <span class="district-tag">Ramgarh</span>
+                    <span class="district-tag">Chaibasa</span>
+                    <span class="district-tag">Dumka</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <script src="js/main.js"></script>
+    <script src="js/department-auth.js"></script>
+</body>
+</html>

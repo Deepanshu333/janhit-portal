@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Dashboard - Jharkhand Civic Reporter</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <div class="nav-logo-placeholder">🏛️</div>
+                <div class="nav-title">
+                    <div class="nav-title-main">Community Dashboard</div>
+                    <div class="nav-title-sub">जनता की आवाज</div>
+                </div>
+            </div>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="#" class="nav-link active">
+                    <i class="fas fa-users"></i> Community
+                </a>
+                <a href="index.html#map" class="nav-link">
+                    <i class="fas fa-map-marked-alt"></i> Map
+                </a>
+                <a href="admin-login.html" class="nav-link">
+                    <i class="fas fa-shield-alt"></i> Admin
+                </a>
+            </div>
+            
+            <div class="nav-actions">
+                <select id="languageSelect" class="nav-select" onchange="changeLanguage()">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+                <button class="nav-btn" onclick="toggleTheme()">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="nav-btn nav-toggle" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Header -->
+        <section class="dashboard-header">
+            <div class="dashboard-container">
+                <div class="dashboard-title">
+                    <h1>Community Dashboard</h1>
+                    <p>Browse, support, and engage with civic issues in your community</p>
+                </div>
+                
+                <!-- Dashboard Stats -->
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalIssues">0</div>
+                            <div class="stat-label">Total Issues</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="pendingIssues">0</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="inProgressIssues">0</div>
+                            <div class="stat-label">In Progress</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="resolvedIssues">0</div>
+                            <div class="stat-label">Resolved</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filters and Search -->
+        <section class="dashboard-controls">
+            <div class="dashboard-container">
+                <div class="controls-wrapper">
+                    <!-- Search -->
+                    <div class="search-box">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search issues...">
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+                    
+                    <!-- Filters -->
+                    <div class="filter-controls">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                        
+                        <select id="categoryFilter" class="filter-select">
+                            <option value="">All Categories</option>
+                            <option value="pothole">Potholes</option>
+                            <option value="garbage">Garbage</option>
+                            <option value="streetlight">Street Lights</option>
+                            <option value="water">Water</option>
+                            <option value="electricity">Electricity</option>
+                            <option value="infrastructure">Infrastructure</option>
+                        </select>
+                        
+                        <select id="districtFilter" class="filter-select">
+                            <option value="">All Districts</option>
+                            <option value="ranchi">Ranchi</option>
+                            <option value="jamshedpur">Jamshedpur</option>
+                            <option value="dhanbad">Dhanbad</option>
+                            <option value="bokaro">Bokaro</option>
+                            <option value="hazaribagh">Hazaribagh</option>
+                            <option value="deoghar">Deoghar</option>
+                        </select>
+                        
+                        <select id="sortFilter" class="filter-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="most_voted">Most Supported</option>
+                            <option value="priority">Priority</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Issues Grid -->
+        <section class="issues-section">
+            <div class="dashboard-container">
+                <div class="issues-grid" id="issuesGrid">
+                    <!-- Issues will be populated by JavaScript -->
+                </div>
+                
+                <!-- Loading State -->
+                <div class="loading-state" id="loadingState">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading issues...</p>
+                </div>
+                
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <i class="fas fa-search"></i>
+                    <h3>No issues found</h3>
+                    <p>Try adjusting your search criteria or filters</p>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="changePage(-1)">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span class="page-info">
+                        Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                    </span>
+                    <button class="btn btn-secondary" id="nextBtn" onclick="changePage(1)">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Issue Detail Modal -->
+    <div class="modal" id="issueModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="modalTitle">Issue Details</h3>
+                <button class="modal-close" onclick="closeIssueModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Issue Details -->
+                <div class="issue-details">
+                    <div class="issue-meta">
+                        <span class="issue-id" id="modalIssueId">#000</span>
+                        <span class="issue-status" id="modalStatus">pending</span>
+                        <span class="issue-category" id="modalCategory">category</span>
+                        <span class="issue-priority" id="modalPriority">medium</span>
+                    </div>
+                    
+                    <div class="issue-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="modalLocation">Location</span>
+                    </div>
+                    
+                    <div class="issue-date">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span id="modalDate">Date</span>
+                    </div>
+                    
+                    <div class="issue-reporter">
+                        <i class="fas fa-user"></i>
+                        <span>Reported by: <strong id="modalReporter">Reporter</strong></span>
+                    </div>
+                    
+                    <div class="issue-description">
+                        <h4>Description</h4>
+                        <p id="modalDescription">Description will appear here</p>
+                    </div>
+                    
+                    <!-- Issue Images -->
+                    <div class="issue-images" id="modalImages">
+                        <!-- Images will be populated here -->
+                    </div>
+                    
+                    <!-- Voting Section -->
+                    <div class="voting-section">
+                        <button class="vote-btn" id="voteBtn" onclick="toggleVote()">
+                            <i class="fas fa-thumbs-up"></i>
+                            <span id="voteText">Support</span>
+                        </button>
+                        <span class="vote-count">
+                            <span id="voteCount">0</span> supporters
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Comments Section -->
+                <div class="comments-section">
+                    <h4>Community Discussion</h4>
+                    
+                    <!-- Add Comment -->
+                    <div class="add-comment">
+                        <div class="comment-form">
+                            <input type="text" id="commenterName" class="comment-input" placeholder="Your name">
+                            <textarea id="commentText" class="comment-textarea" placeholder="Share your thoughts or additional information..."></textarea>
+                            <button class="btn btn-primary" onclick="addComment()">
+                                <i class="fas fa-comment"></i> Add Comment
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Comments List -->
+                    <div class="comments-list" id="commentsList">
+                        <!-- Comments will be populated here -->
+                    </div>
+                    
+                    <!-- Comments Empty State -->
+                    <div class="comments-empty" id="commentsEmpty" style="display: none;">
+                        <i class="fas fa-comment-slash"></i>
+                        <p>No comments yet. Be the first to share your thoughts!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- JavaScript -->
+    <script src="js/shared-data.js"></script>
+    <script src="js/user-dashboard.js"></script>
+</body>
+</html>

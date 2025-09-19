@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jharkhand Civic Reporter - जनता की आवाज</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <!-- Navigation Header -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <div class="nav-logo-placeholder">🏛️</div>
+                <span class="nav-title">
+                    <span class="nav-title-main">Civic Reporter</span>
+                    <span class="nav-title-sub">जनता की आवाज</span>
+                </span>
+            </div>
+            
+            <div class="nav-menu" id="navMenu">
+                <a href="#home" class="nav-link active" onclick="showSection('home')">Home</a>
+                <a href="#report" class="nav-link" onclick="showSection('report')">Report Issue</a>
+                <a href="#community" class="nav-link" onclick="showSection('community')">Community</a>
+                <a href="#map" class="nav-link" onclick="showSection('map')">Map View</a>
+                <a href="#dashboard" class="nav-link" onclick="showSection('dashboard')">Dashboard</a>
+            </div>
+
+            <div class="nav-actions">
+                <!-- User Profile / Login -->
+                <div class="user-profile-section">
+                    <!-- Show when not logged in -->
+                    <a href="user-login.html" class="user-login-link" title="User Login" id="loginLink" style="display: none;">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span class="user-text">Login</span>
+                    </a>
+                    
+                    <!-- Show when logged in -->
+                    <div class="profile-dropdown" id="profileDropdown" style="display: none;">
+                        <button class="profile-trigger" onclick="safeToggleProfileDropdown()">
+                            <div class="profile-avatar" id="profileAvatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="profile-name" id="profileName">User</span>
+                            <i class="fas fa-chevron-down dropdown-arrow"></i>
+                        </button>
+                        
+                        <div class="profile-menu" id="profileMenu">
+                            <div class="profile-menu-header">
+                                <div class="profile-avatar-large" id="profileAvatarLarge">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="profile-info">
+                                    <div class="profile-display-name" id="profileDisplayName">User Name</div>
+                                    <div class="profile-email" id="profileEmail">user@email.com</div>
+                                    <div class="profile-location" id="profileLocation" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                                        <i class="fas fa-map-marker-alt"></i> <span id="profileLocationText">Location</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="profile-menu-stats" style="padding: 12px 16px; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary);">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="text-align: center;">
+                                        <div style="font-weight: 600; color: var(--primary-color);" id="userIssuesCount">0</div>
+                                        <div style="font-size: 11px; color: var(--text-muted);">Issues Reported</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-weight: 600; color: var(--accent-color);" id="userVotesCount">0</div>
+                                        <div style="font-size: 11px; color: var(--text-muted);">Votes Cast</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="profile-menu-items">
+                                <button class="profile-menu-item" onclick="showUserDashboard()">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                    <span>My Dashboard</span>
+                                </button>
+                                <button class="profile-menu-item" onclick="showSection('report')">
+                                    <i class="fas fa-plus"></i>
+                                    <span>Report New Issue</span>
+                                </button>
+                                <button class="profile-menu-item logout-item" onclick="safeHandleLogout()">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Language Selector -->
+                <div class="language-selector">
+                    <select id="languageSelect" onchange="changeLanguage()">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                    </select>
+                </div>
+
+                <!-- Dark Mode Toggle -->
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+                    <i class="fas fa-moon theme-icon-dark"></i>
+                    <i class="fas fa-sun theme-icon-light"></i>
+                </button>
+
+                <!-- Mobile Menu Toggle -->
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Emergency Floating Button -->
+    <div class="emergency-fab" onclick="openEmergencyModal()">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span class="emergency-text">Emergency</span>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Home Section -->
+        <section id="home" class="page-section active">
+            <div class="hero-section">
+                <div class="hero-content">
+                    <h1 class="hero-title">Make Jharkhand Better Together</h1>
+                    <p class="hero-subtitle">Report civic issues, track progress, and build a stronger community</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary btn-large" id="heroLoginButton" onclick="safeHandleHeroLoginClick()">
+                            <i class="fas fa-user" id="heroButtonIcon"></i>
+                            <span id="heroButtonText">Login to Report</span>
+                        </button>
+                        <button class="btn btn-secondary btn-large" onclick="showSection('report')">
+                            <i class="fas fa-plus"></i>
+                            Browse Issues
+                        </button>
+                        <button class="btn btn-secondary btn-large" onclick="showSection('map')">
+                            <i class="fas fa-map"></i>
+                            View Map
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">2,847</div>
+                        <div class="stat-label">Total Issues</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">1,923</div>
+                        <div class="stat-label">Resolved</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">15,432</div>
+                        <div class="stat-label">Active Users</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Overview -->
+            <div class="categories-section">
+                <h2 class="section-title">Issue Categories</h2>
+                <div class="categories-grid">
+                    <div class="category-card" data-category="pothole">
+                        <i class="fas fa-road"></i>
+                        <span>Potholes</span>
+                        <div class="category-count">234</div>
+                    </div>
+                    <div class="category-card" data-category="garbage">
+                        <i class="fas fa-trash"></i>
+                        <span>Garbage</span>
+                        <div class="category-count">189</div>
+                    </div>
+                    <div class="category-card" data-category="streetlight">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Street Lights</span>
+                        <div class="category-count">156</div>
+                    </div>
+                    <div class="category-card" data-category="water">
+                        <i class="fas fa-tint"></i>
+                        <span>Water Issues</span>
+                        <div class="category-count">98</div>
+                    </div>
+                    <div class="category-card" data-category="electricity">
+                        <i class="fas fa-bolt"></i>
+                        <span>Electricity</span>
+                        <div class="category-count">87</div>
+                    </div>
+                    <div class="category-card" data-category="other">
+                        <i class="fas fa-ellipsis-h"></i>
+                        <span>Other</span>
+                        <div class="category-count">45</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Report Issue Section -->
+        <section id="report" class="page-section">
+            <div class="report-container">
+                <h2 class="section-title">Report an Issue</h2>
+                
+                <form class="report-form" id="reportForm" onsubmit="submitReport(event)">
+                    <!-- Issue Title -->
+                    <div class="form-group">
+                        <label for="issueTitle">Issue Title</label>
+                        <input type="text" id="issueTitle" class="form-input" 
+                               placeholder="Give your issue a clear, short title (e.g., 'Large pothole on Main Road')" 
+                               required maxlength="100">
+                        <small class="form-hint">Keep it concise - this will help others quickly identify the issue</small>
+                    </div>
+
+                    <!-- Issue Category Selection -->
+                    <div class="form-group">
+                        <label for="issueCategory">Issue Category</label>
+                        <select id="issueCategory" class="form-select" required>
+                            <option value="">Select Category</option>
+                            <option value="pothole">Potholes</option>
+                            <option value="garbage">Garbage Collection</option>
+                            <option value="streetlight">Street Lights</option>
+                            <option value="water">Water Supply</option>
+                            <option value="electricity">Electricity</option>
+                            <option value="traffic">Traffic Issues</option>
+                            <option value="drainage">Drainage</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Issue Description -->
+                    <div class="form-group">
+                        <label for="issueDescription">Description</label>
+                        <textarea id="issueDescription" class="form-textarea" rows="4" 
+                                placeholder="Describe the issue in detail..." required></textarea>
+                    </div>
+
+                    <!-- Location Selection -->
+                    <div class="form-group">
+                        <label>Location</label>
+                        <div class="location-input">
+                            <input type="text" id="locationAddress" class="form-input" 
+                                   placeholder="Auto-filled location (click to change)" 
+                                   onchange="handleAddressChange()">
+                            <button type="button" class="btn btn-secondary" onclick="getCurrentLocation()">
+                                <i class="fas fa-crosshairs"></i>
+                                Current Location
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="toggleLocationMap()" id="mapToggleBtn">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Pin on Map
+                            </button>
+                        </div>
+                        <small class="form-hint" style="margin-top: 5px;">💡 Type an address first, then use "Pin on Map" for exact location</small>
+                        <div class="location-display" id="locationDisplay"></div>
+                        
+                        <!-- Interactive Location Map -->
+                        <div class="location-map-container" id="locationMapContainer" style="display: none; margin-top: 15px;">
+                            <div class="location-map-instructions" style="background: #e9ecef; padding: 10px; border-radius: 5px; margin-bottom: 10px; font-size: 14px;">
+                                <i class="fas fa-info-circle"></i> 
+                                Drag the marker to pinpoint the exact location of the issue
+                            </div>
+                            <div id="locationPinMap" style="height: 300px; width: 100%; border-radius: 5px; border: 1px solid var(--border-color);"></div>
+                            <div class="location-coordinates" style="margin-top: 10px; padding: 10px; background: var(--bg-secondary); border-radius: 5px; font-size: 12px; color: var(--text-muted);">
+                                <strong>Selected Coordinates:</strong> 
+                                <span id="selectedLat">23.3441</span>, <span id="selectedLng">85.3096</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Hidden coordinate inputs -->
+                        <input type="hidden" id="reportLatitude" name="latitude">
+                        <input type="hidden" id="reportLongitude" name="longitude">
+                    </div>
+
+                    <!-- Photo Upload -->
+                    <div class="form-group">
+                        <label>Photos</label>
+                        <div class="file-upload-area" onclick="document.getElementById('photoInput').click()">
+                            <div class="upload-placeholder">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload photos</p>
+                            </div>
+                            <input type="file" id="photoInput" multiple accept="image/*" style="display: none;" onchange="handleFileUpload(this)">
+                        </div>
+                        <div class="uploaded-files" id="uploadedFiles"></div>
+                    </div>
+
+                    <!-- Priority Level -->
+                    <div class="form-group">
+                        <label>Priority Level</label>
+                        <div class="priority-selector">
+                            <label class="priority-option">
+                                <input type="radio" name="priority" value="low" checked>
+                                <span class="priority-indicator priority-low"></span>
+                                <span>Low</span>
+                            </label>
+                            <label class="priority-option">
+                                <input type="radio" name="priority" value="medium">
+                                <span class="priority-indicator priority-medium"></span>
+                                <span>Medium</span>
+                            </label>
+                            <label class="priority-option">
+                                <input type="radio" name="priority" value="high">
+                                <span class="priority-indicator priority-high"></span>
+                                <span>High</span>
+                            </label>
+                            <label class="priority-option">
+                                <input type="radio" name="priority" value="emergency">
+                                <span class="priority-indicator priority-emergency"></span>
+                                <span>Emergency</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <i class="fas fa-paper-plane"></i>
+                            Submit Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Map View Section -->
+        <section id="map" class="page-section">
+            <div class="map-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 class="section-title" style="margin: 0;">Issues Map</h2>
+                    <button class="btn btn-primary" onclick="refreshMapData()" id="mapRefreshBtn">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh Data
+                    </button>
+                </div>
+                
+                <!-- Map Filters -->
+                <div class="map-filters">
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <div class="filter-checkboxes">
+                            <label class="checkbox-label">
+                                <input type="checkbox" checked data-status="pending" onchange="filterMap()">
+                                <span class="status-indicator status-pending"></span>
+                                <span>Pending</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" checked data-status="in_progress" onchange="filterMap()">
+                                <span class="status-indicator status-in-progress"></span>
+                                <span>In Progress</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" checked data-status="resolved" onchange="filterMap()">
+                                <span class="status-indicator status-resolved"></span>
+                                <span>Resolved</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Category:</label>
+                        <select id="categoryFilter" class="form-select" onchange="filterMap()">
+                            <option value="">All Categories</option>
+                            <option value="pothole">Potholes</option>
+                            <option value="garbage">Garbage</option>
+                            <option value="streetlight">Street Lights</option>
+                            <option value="water">Water</option>
+                            <option value="electricity">Electricity</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Interactive Leaflet Map -->
+                <div class="map-wrapper">
+                    <div id="leafletMap" class="leaflet-map" style="height: 500px; width: 100%; border-radius: 8px; border: 2px solid var(--border-color);"></div>
+                </div>
+                
+                <!-- Map Statistics -->
+                <div class="map-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+                    <div class="stat-card" style="text-align: center; padding: 15px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div class="stat-number" style="font-size: 24px; font-weight: bold; color: #DC2626;" id="pendingMapCount">0</div>
+                        <div class="stat-label" style="font-size: 14px; color: var(--text-muted);">Pending Issues</div>
+                    </div>
+                    <div class="stat-card" style="text-align: center; padding: 15px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div class="stat-number" style="font-size: 24px; font-weight: bold; color: #F59E0B;" id="progressMapCount">0</div>
+                        <div class="stat-label" style="font-size: 14px; color: var(--text-muted);">In Progress</div>
+                    </div>
+                    <div class="stat-card" style="text-align: center; padding: 15px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div class="stat-number" style="font-size: 24px; font-weight: bold; color: #10B981;" id="resolvedMapCount">0</div>
+                        <div class="stat-label" style="font-size: 14px; color: var(--text-muted);">Resolved Issues</div>
+                    </div>
+                    <div class="stat-card" style="text-align: center; padding: 15px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                        <div class="stat-number" style="font-size: 24px; font-weight: bold; color: var(--primary-color);" id="totalMapCount">0</div>
+                        <div class="stat-label" style="font-size: 14px; color: var(--text-muted);">Total Issues</div>
+                    </div>
+                </div>
+
+                <!-- Map Legend -->
+                <div class="map-legend">
+                    <div class="legend-item">
+                        <span class="legend-color status-pending"></span>
+                        <span>Pending</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color status-in-progress"></span>
+                        <span>In Progress</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color status-resolved"></span>
+                        <span>Resolved</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Community Section -->
+        <section id="community" class="page-section">
+            <div class="community-container">
+                <h2 class="section-title">Community Dashboard</h2>
+                <p class="section-subtitle">Browse, support, and engage with civic issues in your community</p>
+                
+                <!-- Community Stats -->
+                <div class="community-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="communityTotalIssues">0</div>
+                            <div class="stat-label">Total Issues</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="communityPendingIssues">0</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="communityInProgressIssues">0</div>
+                            <div class="stat-label">In Progress</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="communityResolvedIssues">0</div>
+                            <div class="stat-label">Resolved</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters and Search -->
+                <div class="community-filters">
+                    <div class="controls-wrapper">
+                        <!-- Search -->
+                        <div class="search-box">
+                            <input type="text" id="communitySearchInput" class="search-input" placeholder="Search issues...">
+                            <i class="fas fa-search search-icon"></i>
+                        </div>
+                        
+                        <!-- Filters -->
+                        <div class="filter-controls">
+                            <select id="communityStatusFilter" class="filter-select">
+                                <option value="">All Statuses</option>
+                                <option value="pending">Pending</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                            
+                            <select id="communityCategoryFilter" class="filter-select">
+                                <option value="">All Categories</option>
+                                <option value="pothole">Potholes</option>
+                                <option value="garbage">Garbage</option>
+                                <option value="streetlight">Street Lights</option>
+                                <option value="water">Water</option>
+                                <option value="electricity">Electricity</option>
+                                <option value="infrastructure">Infrastructure</option>
+                            </select>
+                            
+                            <select id="communityDistrictFilter" class="filter-select">
+                                <option value="">All Districts</option>
+                                <option value="ranchi">Ranchi</option>
+                                <option value="jamshedpur">Jamshedpur</option>
+                                <option value="dhanbad">Dhanbad</option>
+                                <option value="bokaro">Bokaro</option>
+                                <option value="hazaribagh">Hazaribagh</option>
+                                <option value="deoghar">Deoghar</option>
+                            </select>
+                            
+                            <select id="communitySortFilter" class="filter-select">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="most_voted">Most Supported</option>
+                                <option value="priority">Priority</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Issues Grid -->
+                <div class="issues-grid" id="communityIssuesGrid">
+                    <!-- Issues will be populated by JavaScript -->
+                </div>
+                
+                <!-- Loading State -->
+                <div class="loading-state" id="communityLoadingState">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading issues...</p>
+                </div>
+                
+                <!-- Empty State -->
+                <div class="empty-state" id="communityEmptyState" style="display: none;">
+                    <i class="fas fa-search"></i>
+                    <h3>No issues found</h3>
+                    <p>Try adjusting your search criteria or filters</p>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="pagination" id="communityPagination">
+                    <button class="btn btn-secondary" id="communityPrevBtn" onclick="changeCommunityPage(-1)">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span class="page-info">
+                        Page <span id="communityCurrentPage">1</span> of <span id="communityTotalPages">1</span>
+                    </span>
+                    <button class="btn btn-secondary" id="communityNextBtn" onclick="changeCommunityPage(1)">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="page-section">
+            <div class="dashboard-container">
+                <h2 class="section-title">Public Dashboard</h2>
+                
+                <!-- Dashboard Stats -->
+                <div class="dashboard-stats">
+                    <div class="stat-widget">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">87%</div>
+                            <div class="stat-label">Resolution Rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-widget">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">3.2</div>
+                            <div class="stat-label">Avg Response (Days)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-widget">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">15.4k</div>
+                            <div class="stat-label">Active Citizens</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-widget">
+                        <div class="stat-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">892</div>
+                            <div class="stat-label">Issues Resolved This Month</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Placeholder -->
+                <div class="dashboard-charts">
+                    <div class="chart-widget">
+                        <h3>Issues by Category</h3>
+                        <div class="chart-placeholder">
+                            <canvas id="categoryChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-widget">
+                        <h3>Resolution Trend</h3>
+                        <div class="chart-placeholder">
+                            <canvas id="trendChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities -->
+                <div class="recent-activities">
+                    <h3>Recent Activities</h3>
+                    <div class="activities-list" id="activitiesList">
+                        <!-- Activities will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Community Issue Detail Modal -->
+    <div class="modal" id="communityIssueModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="communityModalTitle">Issue Details</h3>
+                <button class="modal-close" onclick="closeCommunityIssueModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Issue Details -->
+                <div class="issue-details">
+                    <div class="issue-meta">
+                        <span class="issue-id" id="communityModalIssueId">#000</span>
+                        <span class="issue-status" id="communityModalStatus">pending</span>
+                        <span class="issue-category" id="communityModalCategory">category</span>
+                        <span class="issue-priority" id="communityModalPriority">medium</span>
+                    </div>
+                    
+                    <div class="issue-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="communityModalLocation">Location</span>
+                    </div>
+                    
+                    <div class="issue-date">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span id="communityModalDate">Date</span>
+                    </div>
+                    
+                    <div class="issue-reporter">
+                        <i class="fas fa-user"></i>
+                        <span>Reported by: <strong id="communityModalReporter">Reporter</strong></span>
+                    </div>
+                    
+                    <div class="issue-description">
+                        <h4>Description</h4>
+                        <p id="communityModalDescription">Description will appear here</p>
+                    </div>
+                    
+                    <!-- Issue Images -->
+                    <div class="issue-images" id="communityModalImages">
+                        <!-- Images will be populated here -->
+                    </div>
+                    
+                    <!-- Voting Section -->
+                    <div class="voting-section">
+                        <div class="vote-buttons">
+                            <button class="vote-btn upvote-btn" id="upvoteBtn" onclick="upvoteIssue()">
+                                <i class="fas fa-thumbs-up"></i>
+                                <span class="vote-label">Upvote</span>
+                                <span class="vote-count" id="upvoteCount">0</span>
+                            </button>
+                            <button class="vote-btn downvote-btn" id="downvoteBtn" onclick="downvoteIssue()">
+                                <i class="fas fa-thumbs-down"></i>
+                                <span class="vote-label">Downvote</span>
+                                <span class="vote-count" id="downvoteCount">0</span>
+                            </button>
+                        </div>
+                        <div class="total-votes">
+                            <span class="total-label">Net Votes:</span>
+                            <span class="total-count" id="totalVotes">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Comments Section -->
+                <div class="comments-section">
+                    <h4>Community Discussion</h4>
+                    
+                    <!-- Add Comment -->
+                    <div class="add-comment">
+                        <div class="comment-form">
+                            <textarea id="communityCommentText" class="comment-textarea" placeholder="Share your thoughts or additional information..."></textarea>
+                            <button class="btn btn-primary" onclick="addCommunityComment()">
+                                <i class="fas fa-comment"></i> Add Comment
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Comments List -->
+                    <div class="comments-list" id="communityCommentsList">
+                        <!-- Comments will be populated here -->
+                    </div>
+                    
+                    <!-- Comments Empty State -->
+                    <div class="comments-empty" id="communityCommentsEmpty" style="display: none;">
+                        <i class="fas fa-comment-slash"></i>
+                        <p>No comments yet. Be the first to share your thoughts!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Report Modal -->
+    <div class="modal" id="emergencyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Emergency Report</h3>
+                <button class="modal-close" onclick="closeEmergencyModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="emergencyForm" onsubmit="submitEmergency(event)">
+                    <div class="emergency-types">
+                        <label class="emergency-type-option">
+                            <input type="radio" name="emergencyType" value="accident">
+                            <div class="emergency-card">
+                                <i class="fas fa-car-crash"></i>
+                                <span>Road Accident</span>
+                            </div>
+                        </label>
+                        
+                        <label class="emergency-type-option">
+                            <input type="radio" name="emergencyType" value="fire">
+                            <div class="emergency-card">
+                                <i class="fas fa-fire"></i>
+                                <span>Fire Hazard</span>
+                            </div>
+                        </label>
+                        
+                        <label class="emergency-type-option">
+                            <input type="radio" name="emergencyType" value="electrical">
+                            <div class="emergency-card">
+                                <i class="fas fa-bolt"></i>
+                                <span>Electrical Hazard</span>
+                            </div>
+                        </label>
+                        
+                        <label class="emergency-type-option">
+                            <input type="radio" name="emergencyType" value="water">
+                            <div class="emergency-card">
+                                <i class="fas fa-tint"></i>
+                                <span>Water Pipeline Burst</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <textarea class="form-textarea" placeholder="Describe the emergency..." required></textarea>
+                    </div>
+                    
+                    <div class="emergency-actions">
+                        <button type="submit" class="btn btn-danger btn-large">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Report Emergency
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Supabase Integration (handled by supabase-profile.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Leaflet JavaScript for Maps -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Note: Supabase integration is now handled by js/supabase-profile.js
+        // This ensures no duplication and better code organization
+        console.log('📊 Supabase CDN loaded - integration handled by supabase-profile.js');
+    </script>
+
+    <!-- JavaScript -->
+    <script src="js/shared-data.js"></script>
+    <script src="js/safe-profile.js"></script>
+    
+    <!-- Shared Supabase Client (prevents multiple instances) -->
+    <script src="js/supabase-client.js"></script>
+    
+    <script src="js/supabase-profile.js"></script>
+    
+    <!-- Maps Functionality -->
+    <script src="js/leaflet-maps.js"></script>
+    
+    <!-- Core App Functionality -->
+    <script src="js/app-core.js"></script>
+    
+    <!-- New Community Tab Implementation -->
+    <script src="js/community-new.js"></script>
+    
+    <!-- OLD SCRIPTS - Commented out to prevent conflicts -->
+    <!-- <script src="js/main.js"></script> -->
+    <!-- <script src="js/ensure-current-issue.js"></script> -->
+    <!-- <script src="js/minimal-button-backup.js"></script> -->
+</body>
+</html>

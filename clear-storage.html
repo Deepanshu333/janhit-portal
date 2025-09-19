@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear Storage - Debug Tool</title>
+</head>
+<body>
+    <h1>Clear Storage Debug Tool</h1>
+    <p>Click the button below to clear all stored login data:</p>
+    <button onclick="clearAllData()">Clear All Data</button>
+    <div id="status"></div>
+    
+    <script>
+        function clearAllData() {
+            localStorage.removeItem('isUserLoggedIn');
+            localStorage.removeItem('userLoginData');
+            localStorage.removeItem('userProfilePicture');
+            
+            document.getElementById('status').innerHTML = '<p style="color: green;">All data cleared! You can now test the login flow from scratch.</p>';
+            
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 2000);
+        }
+        
+        // Show current storage state
+        document.addEventListener('DOMContentLoaded', function() {
+            const isLoggedIn = localStorage.getItem('isUserLoggedIn');
+            const userData = localStorage.getItem('userLoginData');
+            const profilePic = localStorage.getItem('userProfilePicture');
+            
+            document.body.innerHTML += `
+                <h2>Current Storage State:</h2>
+                <p>Is Logged In: ${isLoggedIn || 'null'}</p>
+                <p>User Data: ${userData ? 'Present' : 'null'}</p>
+                <p>Profile Picture: ${profilePic ? 'Present' : 'null'}</p>
+                <button onclick="clearAllData()">Clear All Data</button>
+                <div id="status"></div>
+            `;
+        });
+    </script>
+</body>
+</html>

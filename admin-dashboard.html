@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Civic Reporter</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/admin-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="admin-body">
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="admin-header-left">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="admin-brand">
+                <i class="fas fa-shield-alt"></i>
+                <span>Civic Reporter Admin</span>
+            </div>
+        </div>
+        
+        <div class="admin-header-right">
+            <!-- Notifications -->
+            <div class="admin-notifications">
+                <button class="notification-bell" id="notificationBell">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">5</span>
+                </button>
+                <div class="notification-dropdown" id="notificationDropdown">
+                    <div class="notification-header">
+                        <h4>Notifications</h4>
+                        <button class="mark-all-read">Mark all as read</button>
+                    </div>
+                    <div class="notification-list" id="notificationList">
+                        <!-- Notifications populated by JS -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Theme Toggle -->
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon theme-icon-dark"></i>
+                <i class="fas fa-sun theme-icon-light"></i>
+            </button>
+            
+            <!-- Admin Profile -->
+            <div class="admin-profile">
+                <button class="profile-trigger" id="profileTrigger">
+                    <img src="https://via.placeholder.com/32" alt="Admin" class="profile-avatar">
+                    <span>Admin User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <a href="#" class="profile-item">
+                        <i class="fas fa-user"></i>
+                        <span>Profile Settings</span>
+                    </a>
+                    <a href="#" class="profile-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Account Settings</span>
+                    </a>
+                    <hr>
+                    <a href="#" class="profile-item" onclick="logoutAdmin()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <h6>Main</h6>
+                <a href="#overview" class="nav-item active" data-section="overview">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Overview</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <h6>Management</h6>
+                <a href="#issues" class="nav-item" data-section="issues">
+                    <i class="fas fa-tasks"></i>
+                    <span>Issue Management</span>
+                </a>
+                <a href="#users" class="nav-item" data-section="users">
+                    <i class="fas fa-users"></i>
+                    <span>User Management</span>
+                </a>
+                <a href="#reports" class="nav-item" data-section="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports & Analytics</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <h6>System</h6>
+                <a href="#settings" class="nav-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>System Settings</span>
+                </a>
+                <a href="#logs" class="nav-item" data-section="logs">
+                    <i class="fas fa-file-alt"></i>
+                    <span>System Logs</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <h6>Quick Actions</h6>
+                <a href="index.html" class="nav-item" target="_blank">
+                    <i class="fas fa-external-link-alt"></i>
+                    <span>View Public Site</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+    
+    <!-- Admin Main Content -->
+    <main class="admin-main" id="adminMain">
+        
+        <!-- Overview Section -->
+        <section id="overview" class="admin-section active">
+            <div class="section-header">
+                <h1>Dashboard Overview</h1>
+                <div class="section-actions">
+                    <button class="btn btn-secondary" onclick="refreshDashboard()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Key Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-exclamation-triangle text-warning"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3 id="pendingIssuesCount">47</h3>
+                        <p>Pending Issues</p>
+                        <span class="metric-trend trend-up">+12% from last week</span>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-users text-primary"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3 id="activeUsersCount">1,234</h3>
+                        <p>Active Users</p>
+                        <span class="metric-trend trend-up">+8% from last month</span>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-check-circle text-success"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3 id="resolvedIssuesCount">892</h3>
+                        <p>Resolved This Month</p>
+                        <span class="metric-trend trend-up">+15% from last month</span>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-clock text-info"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3 id="avgResponseTime">2.4</h3>
+                        <p>Avg Response (Days)</p>
+                        <span class="metric-trend trend-down">-0.3 from last month</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity & Quick Stats -->
+            <div class="dashboard-content">
+                <div class="dashboard-left">
+                    <!-- Recent Issues -->
+                    <div class="admin-widget">
+                        <div class="widget-header">
+                            <h3>Recent Issues Requiring Attention</h3>
+                            <button class="btn btn-small btn-primary">View All</button>
+                        </div>
+                        <div class="widget-content">
+                            <div class="issue-list" id="adminRecentIssues">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- System Status -->
+                    <div class="admin-widget">
+                        <div class="widget-header">
+                            <h3>System Status</h3>
+                        </div>
+                        <div class="widget-content">
+                            <div class="status-grid">
+                                <div class="status-item">
+                                    <div class="status-indicator status-good"></div>
+                                    <div class="status-info">
+                                        <span class="status-label">Database</span>
+                                        <span class="status-value">Online</span>
+                                    </div>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-indicator status-good"></div>
+                                    <div class="status-info">
+                                        <span class="status-label">API Server</span>
+                                        <span class="status-value">Operational</span>
+                                    </div>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-indicator status-warning"></div>
+                                    <div class="status-info">
+                                        <span class="status-label">File Storage</span>
+                                        <span class="status-value">85% Full</span>
+                                    </div>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-indicator status-good"></div>
+                                    <div class="status-info">
+                                        <span class="status-label">Email Service</span>
+                                        <span class="status-value">Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-right">
+                    <!-- Quick Actions -->
+                    <div class="admin-widget">
+                        <div class="widget-header">
+                            <h3>Quick Actions</h3>
+                        </div>
+                        <div class="widget-content">
+                            <div class="quick-actions">
+                                <button class="quick-action-btn" onclick="showSection('issues')">
+                                    <i class="fas fa-plus"></i>
+                                    <span>Create New Issue</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="bulkActionModal()">
+                                    <i class="fas fa-tasks"></i>
+                                    <span>Bulk Actions</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="exportData()">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export Data</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="systemBackup()">
+                                    <i class="fas fa-database"></i>
+                                    <span>System Backup</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity Feed -->
+                    <div class="admin-widget">
+                        <div class="widget-header">
+                            <h3>Recent Activity</h3>
+                        </div>
+                        <div class="widget-content">
+                            <div class="activity-feed" id="adminActivityFeed">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Issue Management Section -->
+        <section id="issues" class="admin-section">
+            <div class="section-header">
+                <h1>Issue Management</h1>
+                <div class="section-actions">
+                    <button class="btn btn-secondary" onclick="filterIssues()">
+                        <i class="fas fa-filter"></i>
+                        Filters
+                    </button>
+                    <button class="btn btn-primary" onclick="bulkActionModal()">
+                        <i class="fas fa-tasks"></i>
+                        Bulk Actions
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Issue Filters -->
+            <div class="filter-bar" id="issueFilters">
+                <div class="filter-group">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="closed">Closed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select class="form-select" id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="pothole">Potholes</option>
+                        <option value="garbage">Garbage</option>
+                        <option value="streetlight">Street Lights</option>
+                        <option value="water">Water</option>
+                        <option value="electricity">Electricity</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select class="form-select" id="priorityFilter">
+                        <option value="">All Priorities</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <input type="date" class="form-input" id="dateFromFilter" placeholder="From Date">
+                </div>
+                <div class="filter-group">
+                    <input type="date" class="form-input" id="dateToFilter" placeholder="To Date">
+                </div>
+                <div class="filter-group">
+                    <button class="btn btn-secondary" onclick="clearFilters()">
+                        <i class="fas fa-times"></i>
+                        Clear
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Issues Table -->
+            <div class="admin-widget">
+                <div class="widget-content">
+                    <div class="table-container">
+                        <table class="admin-table" id="issuesTable">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAllIssues"></th>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>Reporter</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="issuesTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="table-pagination" id="issuesPagination">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- User Management Section -->
+        <section id="users" class="admin-section">
+            <div class="section-header">
+                <h1>User Management</h1>
+                <div class="section-actions">
+                    <button class="btn btn-secondary" onclick="exportUsers()">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+                    <button class="btn btn-primary" onclick="addUserModal()">
+                        <i class="fas fa-plus"></i>
+                        Add User
+                    </button>
+                </div>
+            </div>
+            
+            <!-- User Statistics -->
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="stat-number">1,234</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">892</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">156</div>
+                    <div class="stat-label">New This Month</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Suspended</div>
+                </div>
+            </div>
+            
+            <!-- Users Table -->
+            <div class="admin-widget">
+                <div class="widget-content">
+                    <div class="table-container">
+                        <table class="admin-table" id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAllUsers"></th>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Issues Reported</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Reports & Analytics Section -->
+        <section id="reports" class="admin-section">
+            <div class="section-header">
+                <h1>Reports & Analytics</h1>
+                <div class="section-actions">
+                    <button class="btn btn-secondary" onclick="generateReport()">
+                        <i class="fas fa-file-pdf"></i>
+                        Generate Report
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Analytics Grid -->
+            <div class="analytics-grid">
+                <div class="analytics-widget">
+                    <div class="widget-header">
+                        <h3>Issues by Category</h3>
+                        <div class="widget-actions">
+                            <select class="form-select small">
+                                <option>Last 30 Days</option>
+                                <option>Last 90 Days</option>
+                                <option>Last Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="widget-content">
+                        <canvas id="categoryAnalyticsChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-widget">
+                    <div class="widget-header">
+                        <h3>Resolution Trends</h3>
+                    </div>
+                    <div class="widget-content">
+                        <canvas id="resolutionTrendChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-widget">
+                    <div class="widget-header">
+                        <h3>User Engagement</h3>
+                    </div>
+                    <div class="widget-content">
+                        <canvas id="userEngagementChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-widget">
+                    <div class="widget-header">
+                        <h3>Geographic Distribution</h3>
+                    </div>
+                    <div class="widget-content">
+                        <div class="geographic-stats">
+                            <div class="geo-item">
+                                <span class="location">Ranchi</span>
+                                <span class="count">456 issues</span>
+                            </div>
+                            <div class="geo-item">
+                                <span class="location">Jamshedpur</span>
+                                <span class="count">324 issues</span>
+                            </div>
+                            <div class="geo-item">
+                                <span class="location">Dhanbad</span>
+                                <span class="count">287 issues</span>
+                            </div>
+                            <div class="geo-item">
+                                <span class="location">Bokaro</span>
+                                <span class="count">198 issues</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- System Settings Section -->
+        <section id="settings" class="admin-section">
+            <div class="section-header">
+                <h1>System Settings</h1>
+            </div>
+            
+            <div class="settings-grid">
+                <div class="settings-widget">
+                    <div class="widget-header">
+                        <h3>General Settings</h3>
+                    </div>
+                    <div class="widget-content">
+                        <div class="form-group">
+                            <label>Site Title</label>
+                            <input type="text" class="form-input" value="Jharkhand Civic Reporter">
+                        </div>
+                        <div class="form-group">
+                            <label>Admin Email</label>
+                            <input type="email" class="form-input" value="admin@civicreporter.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Maintenance Mode</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="maintenanceMode">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-widget">
+                    <div class="widget-header">
+                        <h3>Notification Settings</h3>
+                    </div>
+                    <div class="widget-content">
+                        <div class="form-group">
+                            <label>Email Notifications</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>SMS Alerts</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Auto-assign Issues</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- System Logs Section -->
+        <section id="logs" class="admin-section">
+            <div class="section-header">
+                <h1>System Logs</h1>
+                <div class="section-actions">
+                    <button class="btn btn-secondary" onclick="downloadLogs()">
+                        <i class="fas fa-download"></i>
+                        Download Logs
+                    </button>
+                    <button class="btn btn-warning" onclick="clearLogs()">
+                        <i class="fas fa-trash"></i>
+                        Clear Logs
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Log Viewer -->
+            <div class="admin-widget">
+                <div class="widget-header">
+                    <h3>Recent System Activity</h3>
+                </div>
+                <div class="widget-content">
+                    <div class="log-viewer" id="systemLogs">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+    
+    <!-- Modals -->
+    <!-- Issue Detail Modal -->
+    <div class="admin-modal" id="issueDetailModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>Issue Details</h3>
+                <button class="modal-close" onclick="closeModal('issueDetailModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="issueDetailContent">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- User Detail Modal -->
+    <div class="admin-modal" id="userDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>User Details</h3>
+                <button class="modal-close" onclick="closeModal('userDetailModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="userDetailContent">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/admin-dashboard.js"></script>
+    <script src="js/admin-auth.js"></script>
+</body>
+</html>

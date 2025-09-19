@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MapView - Problem Display</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+        }
+        
+        #map {
+            height: 500px;
+            width: 100%;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .legend {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .legend h3 {
+            margin-top: 0;
+            color: #495057;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+        
+        .legend-icon {
+            width: 25px;
+            height: 25px;
+            margin-right: 10px;
+            border-radius: 50%;
+        }
+        
+        .pending {
+            background-color: #dc3545;
+        }
+        
+        .in-progress {
+            background-color: #ffc107;
+        }
+        
+        .resolved {
+            background-color: #28a745;
+        }
+        
+        .stats {
+            background-color: #e9ecef;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>MapView - Civic Issues Dashboard</h1>
+    
+    <div class="stats">
+        <h3>Issue Statistics</h3>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number" id="total-count">5</div>
+                <div class="stat-label">Total Issues</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="pending-count">2</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="progress-count">1</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="resolved-count">2</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="legend">
+        <h3>Status Legend</h3>
+        <div class="legend-item">
+            <div class="legend-icon pending"></div>
+            <span>Pending Issues</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-icon in-progress"></div>
+            <span>Issues In Progress</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-icon resolved"></div>
+            <span>Resolved Issues</span>
+        </div>
+    </div>
+    
+    <!-- Map Container -->
+    <div id="map"></div>
+    
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Sample problems data
+        const problemsData = [
+            { lat: 23.3441, lng: 85.3096, status: 'resolved', title: 'Pothole fixed near Main Road' },
+            { lat: 23.359, lng: 85.32, status: 'pending', title: 'Broken streetlight on Kanke Road' },
+            { lat: 23.35, lng: 85.30, status: 'in_progress', title: 'Waste collection delayed in Ashok Nagar' },
+            { lat: 23.804, lng: 86.419, status: 'pending', title: 'Water logging issue in Dhanbad' },
+            { lat: 22.8046, lng: 86.2029, status: 'resolved', title: 'Park maintenance completed in Jamshedpur' }
+        ];
+        
+        // Initialize map centered on Jharkhand
+        const map = L.map('map').setView([23.3441, 85.3096], 8);
+        
+        // Add OpenStreetMap tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        // Define custom icons for each status
+        const pendingIcon = L.icon({
+            iconUrl: 'https://cdn.jsdelivr.net/gh/pointhi/leaflet-color-markers@master/img/marker-icon-red.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+        
+        const inProgressIcon = L.icon({
+            iconUrl: 'https://cdn.jsdelivr.net/gh/pointhi/leaflet-color-markers@master/img/marker-icon-orange.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+        
+        const resolvedIcon = L.icon({
+            iconUrl: 'https://cdn.jsdelivr.net/gh/pointhi/leaflet-color-markers@master/img/marker-icon-green.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+        
+        // Function to get icon based on status
+        function getIconByStatus(status) {
+            if (status === 'pending') {
+                return pendingIcon;
+            } else if (status === 'in_progress') {
+                return inProgressIcon;
+            } else if (status === 'resolved') {
+                return resolvedIcon;
+            } else {
+                // Default to pending icon if status is unknown
+                return pendingIcon;
+            }
+        }
+        
+        // Function to get status display name
+        function getStatusDisplayName(status) {
+            if (status === 'pending') {
+                return 'Pending';
+            } else if (status === 'in_progress') {
+                return 'In Progress';
+            } else if (status === 'resolved') {
+                return 'Resolved';
+            } else {
+                return 'Unknown';
+            }
+        }
+        
+        // Function to get status color
+        function getStatusColor(status) {
+            if (status === 'pending') {
+                return '#dc3545';
+            } else if (status === 'in_progress') {
+                return '#ffc107';
+            } else if (status === 'resolved') {
+                return '#28a745';
+            } else {
+                return '#6c757d';
+            }
+        }
+        
+        // Create markers for each problem
+        problemsData.forEach(function(problem) {
+            // Select the correct icon based on status
+            let icon;
+            if (problem.status === 'pending') {
+                icon = pendingIcon;
+            } else if (problem.status === 'in_progress') {
+                icon = inProgressIcon;
+            } else if (problem.status === 'resolved') {
+                icon = resolvedIcon;
+            } else {
+                icon = pendingIcon; // Default fallback
+            }
+            
+            // Create marker with selected icon
+            const marker = L.marker([problem.lat, problem.lng], {
+                icon: icon
+            }).addTo(map);
+            
+            // Create popup content
+            const statusDisplayName = getStatusDisplayName(problem.status);
+            const statusColor = getStatusColor(problem.status);
+            
+            const popupContent = `
+                <div style="min-width: 200px;">
+                    <h4 style="margin: 0 0 10px 0; color: #333;">${problem.title}</h4>
+                    <div style="padding: 5px 10px; background-color: ${statusColor}; color: white; border-radius: 3px; display: inline-block; font-size: 12px; font-weight: bold;">
+                        ${statusDisplayName}
+                    </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                        <strong>Coordinates:</strong><br>
+                        Lat: ${problem.lat.toFixed(6)}<br>
+                        Lng: ${problem.lng.toFixed(6)}
+                    </div>
+                </div>
+            `;
+            
+            // Bind popup to marker
+            marker.bindPopup(popupContent);
+        });
+        
+        // Calculate and update statistics
+        function updateStatistics() {
+            const stats = {
+                total: problemsData.length,
+                pending: problemsData.filter(p => p.status === 'pending').length,
+                in_progress: problemsData.filter(p => p.status === 'in_progress').length,
+                resolved: problemsData.filter(p => p.status === 'resolved').length
+            };
+            
+            document.getElementById('total-count').textContent = stats.total;
+            document.getElementById('pending-count').textContent = stats.pending;
+            document.getElementById('progress-count').textContent = stats.in_progress;
+            document.getElementById('resolved-count').textContent = stats.resolved;
+        }
+        
+        // Initialize statistics
+        updateStatistics();
+        
+        // Add map controls for better user experience
+        const legend = L.control({position: 'bottomright'});
+        
+        legend.onAdd = function(map) {
+            const div = L.DomUtil.create('div', 'info legend');
+            div.innerHTML = `
+                <div style="background: white; padding: 10px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <h4 style="margin: 0 0 10px 0;">Quick Stats</h4>
+                    <div style="font-size: 12px;">
+                        <div>🔴 Pending: ${problemsData.filter(p => p.status === 'pending').length}</div>
+                        <div>🟡 In Progress: ${problemsData.filter(p => p.status === 'in_progress').length}</div>
+                        <div>🟢 Resolved: ${problemsData.filter(p => p.status === 'resolved').length}</div>
+                    </div>
+                </div>
+            `;
+            return div;
+        };
+        
+        legend.addTo(map);
+        
+        // Log data for debugging
+        console.log('Problems data loaded:', problemsData);
+        console.log('Map initialized with', problemsData.length, 'markers');
+    </script>
+</body>
+</html>

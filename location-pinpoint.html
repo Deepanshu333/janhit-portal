@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Pinpointing Test</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+        }
+        
+        #map {
+            height: 400px;
+            width: 100%;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        #location-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        #location-btn:hover {
+            background-color: #0056b3;
+        }
+        
+        #location-btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .coordinates-display {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .coordinates-display h3 {
+            margin-top: 0;
+            color: #495057;
+        }
+        
+        .coordinate-value {
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .instructions {
+            background-color: #e9ecef;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Interactive Location Pinpointing Test</h1>
+    
+    <div class="instructions">
+        <h3>Instructions:</h3>
+        <ul>
+            <li>Click "Use My Current Location" to center the map on your location</li>
+            <li>Drag the blue marker to pinpoint the exact location of a problem</li>
+            <li>The coordinates will update automatically as you drag the marker</li>
+        </ul>
+    </div>
+    
+    <!-- Map Container -->
+    <div id="map"></div>
+    
+    <!-- Current Location Button -->
+    <button id="location-btn">Use My Current Location</button>
+    
+    <!-- Hidden Form Fields -->
+    <form id="location-form">
+        <input type="hidden" id="latitude" name="latitude">
+        <input type="hidden" id="longitude" name="longitude">
+    </form>
+    
+    <!-- Coordinates Display -->
+    <div class="coordinates-display">
+        <h3>Current Marker Coordinates:</h3>
+        <p>Latitude: <span id="lat-display" class="coordinate-value">23.3441</span></p>
+        <p>Longitude: <span id="lng-display" class="coordinate-value">85.3096</span></p>
+    </div>
+    
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Initialize map centered on Ranchi, Jharkhand
+        const map = L.map('map').setView([23.3441, 85.3096], 13);
+        
+        // Add OpenStreetMap tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        // Create draggable marker
+        const marker = L.marker([23.3441, 85.3096], {
+            draggable: true
+        }).addTo(map);
+        
+        // Add popup to marker
+        marker.bindPopup("Drag me to pinpoint the problem location!").openPopup();
+        
+        // Function to update coordinates
+        function updateCoordinates(lat, lng) {
+            // Update hidden form fields
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lng;
+            
+            // Update display
+            document.getElementById('lat-display').textContent = lat.toFixed(6);
+            document.getElementById('lng-display').textContent = lng.toFixed(6);
+        }
+        
+        // Initialize coordinates
+        updateCoordinates(23.3441, 85.3096);
+        
+        // Add dragend event listener to marker
+        marker.on('dragend', function(event) {
+            const position = event.target.getLatLng();
+            updateCoordinates(position.lat, position.lng);
+            
+            // Update popup content
+            marker.bindPopup(`Problem location pinpointed!<br>Lat: ${position.lat.toFixed(6)}<br>Lng: ${position.lng.toFixed(6)}`);
+        });
+        
+        // Current Location Button functionality
+        document.getElementById('location-btn').addEventListener('click', function() {
+            const button = this;
+            button.disabled = true;
+            button.textContent = 'Getting location...';
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        // Move map view to user's location
+                        map.setView([lat, lng], 15);
+                        
+                        // Move marker to user's location
+                        marker.setLatLng([lat, lng]);
+                        
+                        // Update coordinates
+                        updateCoordinates(lat, lng);
+                        
+                        // Update popup
+                        marker.bindPopup(`Your current location!<br>Lat: ${lat.toFixed(6)}<br>Lng: ${lng.toFixed(6)}`).openPopup();
+                        
+                        // Reset button
+                        button.disabled = false;
+                        button.textContent = 'Use My Current Location';
+                    },
+                    function(error) {
+                        console.error('Error getting location:', error);
+                        alert('Error getting your location. Please ensure location access is enabled.');
+                        
+                        // Reset button
+                        button.disabled = false;
+                        button.textContent = 'Use My Current Location';
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 60000
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by this browser.');
+                button.disabled = false;
+                button.textContent = 'Use My Current Location';
+            }
+        });
+        
+        // Optional: Add click event to map to move marker
+        map.on('click', function(event) {
+            const lat = event.latlng.lat;
+            const lng = event.latlng.lng;
+            
+            marker.setLatLng([lat, lng]);
+            updateCoordinates(lat, lng);
+            marker.bindPopup(`Problem location pinpointed!<br>Lat: ${lat.toFixed(6)}<br>Lng: ${lng.toFixed(6)}`).openPopup();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login - Civic Reporter</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/admin-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .language-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .language-toggle button {
+            background: rgba(255,255,255,0.95);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            color: #2c3e50;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .language-toggle button:hover {
+            background: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            border-color: var(--primary-color);
+        }
+        
+        .language-toggle button.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .hindi-font {
+            font-family: 'Noto Sans Devanagari', 'Mangal', 'Kruti Dev', sans-serif;
+        }
+        
+        /* Load Hindi fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+    </style>
+    <style>
+        .user-login-body {
+            background: linear-gradient(135deg, #E6F3FF, #F4F4F9);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-lg);
+        }
+
+        .user-login-container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: var(--spacing-xl);
+            max-width: 950px;
+            width: 100%;
+            align-items: center;
+        }
+
+        .user-login-info {
+            color: #2c3e50;
+        }
+
+        .user-login-info h1 {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            margin-bottom: var(--spacing-md);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .user-login-info p {
+            font-size: var(--font-size-base);
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.9;
+        }
+
+        .user-login-features {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .feature-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-base);
+            color: #2563eb;
+        }
+
+        .user-login-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.06);
+            border: 1px solid rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .user-login-header {
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .user-login-header h2 {
+            color: var(--primary-color);
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .user-login-header p {
+            color: var(--text-secondary);
+            font-size: var(--font-size-xs);
+        }
+
+        .user-login-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+        
+        .form-group.registration-only {
+            display: none;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+        
+        .form-group.registration-only.show {
+            display: flex;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: var(--font-size-xs);
+        }
+
+        .input-with-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: var(--spacing-sm);
+            color: var(--text-muted);
+            z-index: 1;
+            font-size: var(--font-size-sm);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) 2rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-sm);
+            transition: all var(--transition-fast);
+            background-color: var(--bg-primary);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-select-custom {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 2.5rem;
+            cursor: pointer;
+        }
+        
+        .form-select-custom:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            text-decoration: none;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--text-inverse);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .btn-large {
+            padding: var(--spacing-md) var(--spacing-lg);
+            font-size: var(--font-size-base);
+        }
+
+        .auth-toggle {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-xs);
+            margin-top: var(--spacing-lg);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--border-color);
+            font-size: var(--font-size-xs);
+        }
+
+        .auth-toggle button {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: var(--font-size-xs);
+        }
+
+        .auth-toggle button:hover {
+            color: var(--primary-hover);
+        }
+
+        .back-to-site {
+            text-align: center;
+            margin-top: var(--spacing-md);
+        }
+
+        .back-to-site .btn {
+            padding: var(--spacing-xs) var(--spacing-md);
+            font-size: var(--font-size-xs);
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: var(--font-size-sm);
+            margin-top: var(--spacing-xs);
+        }
+
+        .success-message {
+            color: var(--success-color);
+            font-size: var(--font-size-sm);
+            margin-top: var(--spacing-xs);
+        }
+
+        @media (max-width: 768px) {
+            .user-login-container {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-lg);
+            }
+
+            .user-login-info {
+                text-align: center;
+                order: 2;
+            }
+
+            .user-login-card {
+                order: 1;
+            }
+
+            .user-login-info h1 {
+                font-size: var(--font-size-3xl);
+            }
+        }
+    </style>
+</head>
+<body class="user-login-body">
+    <!-- Language Toggle -->
+    <div class="language-toggle">
+        <button id="englishBtn" class="active" onclick="switchLanguage('en')">
+            <i class="fas fa-globe"></i> English
+        </button>
+        <button id="hindiBtn" onclick="switchLanguage('hi')">
+            <i class="fas fa-globe"></i> हिंदी
+        </button>
+    </div>
+    
+    <div class="user-login-container">
+        <!-- Left Side Info Panel -->
+        <div class="user-login-info">
+            <h1 data-en="Welcome to Civic Reporter" data-hi="सिविक रिपोर्टर में आपका स्वागत है">Welcome to Civic Reporter</h1>
+            <p data-en="Join thousands of citizens making Jharkhand a better place to live" data-hi="झारखंड को बेहतर बनाने वाले हजारों नागरिकों से जुड़ें">Join thousands of citizens making Jharkhand a better place to live</p>
+            
+            <div class="user-login-features">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <strong data-en="Report Issues" data-hi="समस्याओं की रिपोर्ट करें">Report Issues</strong><br>
+                        <small data-en="Report civic problems in your area" data-hi="अपने क्षेत्र की नागरिक समस्याओं की रिपोर्ट करें">Report civic problems in your area</small>
+                    </div>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div>
+                        <strong data-en="Track Progress" data-hi="प्रगति का पता लगाएं">Track Progress</strong><br>
+                        <small data-en="Monitor the status of your reports" data-hi="अपनी रिपोर्ट्स की स्थिति देखें">Monitor the status of your reports</small>
+                    </div>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <strong data-en="Community Connect" data-hi="समुदाय से जुड़ें">Community Connect</strong><br>
+                        <small data-en="Connect with fellow citizens" data-hi="अन्य नागरिकों से जुड़ें">Connect with fellow citizens</small>
+                    </div>
+                </div>
+                
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <strong data-en="View Analytics" data-hi="आंकड़े देखें">View Analytics</strong><br>
+                        <small data-en="See community improvement statistics" data-hi="समुदायिक सुधार के आंकड़े देखें">See community improvement statistics</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side Auth Form -->
+        <div class="user-login-card">
+            <!-- Form Toggle -->
+            <div class="user-login-header">
+                <h2 id="formTitle" data-en="User Login" data-hi="उपयोगकर्ता लॉगिन">User Login</h2>
+                <p id="formSubtitle" data-en="Enter your details to access your account" data-hi="अपने खाते तक पहुंचने के लिए अपना विवरण दर्ज करें">Enter your details to access your account</p>
+            </div>
+            <form class="user-login-form" id="userLoginForm" onsubmit="handleUserAuth(event)">
+                <!-- Full Name - Only shown in registration -->
+                <div class="form-group registration-only" id="fullNameGroup">
+                    <label for="fullName" data-en="Full Name" data-hi="पूरा नाम">Full Name</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="fullName" class="form-input" 
+                               data-placeholder-en="Enter your full name" 
+                               data-placeholder-hi="अपना पूरा नाम दर्ज करें"
+                               placeholder="Enter your full name">
+                    </div>
+                    <div class="error-message" id="nameError" style="display: none;"></div>
+                </div>
+
+                <!-- Email - Only shown in registration -->
+                <div class="form-group registration-only" id="emailGroup">
+                    <label for="email" data-en="Email Address" data-hi="ईमेल पता">Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" class="form-input" 
+                               data-placeholder-en="Enter your email address"
+                               data-placeholder-hi="अपना ईमेल पता दर्ज करें"
+                               placeholder="Enter your email address">
+                    </div>
+                    <div class="error-message" id="emailError" style="display: none;"></div>
+                </div>
+
+                <!-- District Location - Only shown in registration -->
+                <div class="form-group registration-only" id="districtGroup">
+                    <label for="district" data-en="District" data-hi="जिला">District</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <select id="district" class="form-input form-select-custom" 
+                                data-placeholder-en="Select your district"
+                                data-placeholder-hi="अपना जिला चुनें">
+                            <option value="" data-en="Select your district" data-hi="अपना जिला चुनें">Select your district</option>
+                            <option value="bokaro">Bokaro</option>
+                            <option value="chatra">Chatra</option>
+                            <option value="deoghar">Deoghar</option>
+                            <option value="dhanbad">Dhanbad</option>
+                            <option value="dumka">Dumka</option>
+                            <option value="east-singhbhum">East Singhbhum</option>
+                            <option value="garhwa">Garhwa</option>
+                            <option value="giridih">Giridih</option>
+                            <option value="godda">Godda</option>
+                            <option value="gumla">Gumla</option>
+                            <option value="hazaribag">Hazaribag</option>
+                            <option value="jamtara">Jamtara</option>
+                            <option value="khunti">Khunti</option>
+                            <option value="koderma">Koderma</option>
+                            <option value="latehar">Latehar</option>
+                            <option value="lohardaga">Lohardaga</option>
+                            <option value="pakur">Pakur</option>
+                            <option value="palamu">Palamu</option>
+                            <option value="ramgarh">Ramgarh</option>
+                            <option value="ranchi">Ranchi</option>
+                            <option value="sahebganj">Sahebganj</option>
+                            <option value="seraikela-kharsawan">Seraikela Kharsawan</option>
+                            <option value="simdega">Simdega</option>
+                            <option value="west-singhbhum">West Singhbhum</option>
+                        </select>
+                    </div>
+                    <div class="error-message" id="districtError" style="display: none;"></div>
+                </div>
+
+                <!-- Phone Number - Always shown -->
+                <div class="form-group" id="phoneGroup">
+                    <label for="phoneNumber" data-en="Phone Number" data-hi="फोन नंबर">Phone Number</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" id="phoneNumber" class="form-input" required 
+                               data-placeholder-en="Enter your 10-digit phone number"
+                               data-placeholder-hi="अपना 10 अंकों का फोन नंबर दर्ज करें"
+                               placeholder="Enter your 10-digit phone number"
+                               pattern="[0-9]{10}" maxlength="10">
+                    </div>
+                    <div class="error-message" id="phoneError" style="display: none;"></div>
+                </div>
+
+                <!-- Aadhar Number - Always shown -->
+                <div class="form-group" id="aadharGroup">
+                    <label for="aadharNumber" data-en="Aadhar Number" data-hi="आधार नंबर">Aadhar Number</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="aadharNumber" class="form-input" required 
+                               data-placeholder-en="Enter your 12-digit Aadhar number"
+                               data-placeholder-hi="अपना 12 अंकों का आधार नंबर दर्ज करें"
+                               placeholder="Enter your 12-digit Aadhar number"
+                               pattern="[0-9]{12}" maxlength="12">
+                    </div>
+                    <div class="error-message" id="aadharError" style="display: none;"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large" id="submitBtn">
+                    <i class="fas fa-sign-in-alt" id="submitIcon"></i>
+                    <span id="submitText" data-en="Login to Dashboard" data-hi="डैशबोर्ड में लॉगिन करें">Login to Dashboard</span>
+                </button>
+
+                <div class="success-message" id="successMessage" style="display: none;"></div>
+                
+                <!-- Auth Toggle within form area -->
+                <div class="auth-toggle">
+                    <span id="toggleLabel" data-en="New user?" data-hi="नए उपयोगकर्ता?">New user?</span>
+                    <button type="button" id="toggleAuth" onclick="toggleAuthMode()" 
+                            data-en="Create account" data-hi="खाता बनाएं">Create account</button>
+                </div>
+            </form>
+
+            <div class="back-to-site">
+                <a href="index.html" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    <span data-en="Back to Main Site" data-hi="मुख्य साइट पर वापस जाएं">Back to Main Site</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Login specific script -->
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://zmtmuwxxsvozpsrxhnfy.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InptdG11d3h4c3ZvenBzcnhobmZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY1NDEwMTUsImV4cCI6MjA3MjExNzAxNX0.bR7mFyJyvbYEXfOn09MhWX_MJ2qYpPMYWRYiXx7_OIg';
+        
+        // Initialize Supabase client (will be activated when you provide credentials)
+        let supabase = null;
+        
+        // Initialize Supabase
+        function initializeSupabase() {
+            try {
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                console.log('✅ Supabase initialized successfully');
+                console.log('🔗 Connected to:', SUPABASE_URL);
+                return true;
+            } catch (error) {
+                console.error('❌ Supabase initialization failed:', error);
+                console.log('⚠️ Falling back to localStorage');
+                return false;
+            }
+        }
+        
+        // Database functions
+        async function saveUserToDatabase(userData) {
+            if (!supabase) {
+                console.log('📱 Saving to localStorage (Supabase not configured)');
+                localStorage.setItem('userRegistrationData', JSON.stringify(userData));
+                return { success: true, data: userData };
+            }
+            
+            try {
+                console.log('💾 Saving user to Supabase database...');
+                console.log('📄 User data to save:', {
+                    full_name: userData.fullName,
+                    email_address: userData.email,
+                    phone_number: userData.phoneNumber,
+                    aadhar_number: userData.aadharNumber,
+                    location: userData.district
+                });
+                
+                const { data, error } = await supabase
+                    .from('registrations')
+                    .insert([
+                        {
+                            full_name: userData.fullName,
+                            email_address: userData.email, // Now storing email in database
+                            phone_number: userData.phoneNumber,
+                            aadhar_number: userData.aadharNumber,
+                            location: userData.district, // Using district as location
+                            created_at: new Date().toISOString(),
+                            password: null // Keeping password null as requested
+                        }
+                    ])
+                    .select();
+                
+                if (error) {
+                    console.error('❌ Database error:', error);
+                    return { success: false, error: error.message };
+                }
+                
+                console.log('✅ User saved to database:', data);
+                return { success: true, data: data[0] };
+                
+            } catch (err) {
+                console.error('❌ Unexpected error:', err);
+                return { success: false, error: err.message };
+            }
+        }
+        
+        async function loginUser(loginData) {
+            if (!supabase) {
+                console.log('📱 Using localStorage login (Supabase not configured)');
+                localStorage.setItem('userLoginData', JSON.stringify(loginData));
+                return { success: true, data: loginData };
+            }
+            
+            try {
+                console.log('🔍 Looking up user in database...');
+                const { data, error } = await supabase
+                    .from('registrations')
+                    .select('*')
+                    .eq('phone_number', loginData.phoneNumber)
+                    .eq('aadhar_number', loginData.aadharNumber)
+                    .single();
+                
+                if (error) {
+                    if (error.code === 'PGRST116') {
+                        return { success: false, error: 'User not found. Please register first.' };
+                    }
+                    console.error('❌ Login error:', error);
+                    return { success: false, error: error.message };
+                }
+                
+                console.log('✅ User found:', data);
+                return { success: true, data: data };
+                
+            } catch (err) {
+                console.error('❌ Unexpected login error:', err);
+                return { success: false, error: err.message };
+            }
+        }
+        
+        // Global variables - make sure they're accessible
+        window.currentLanguage = 'en';
+        window.isRegistrationMode = false;
+        let currentLanguage = 'en';
+        let isRegistrationMode = false;
+        
+        // Language translations for error messages
+        const translations = {
+            en: {
+                fillAllFields: 'Please fill in all fields',
+                validEmail: 'Please enter a valid email address',
+                validPhone: 'Please enter a valid 10-digit phone number',
+                validAadhar: 'Please enter a valid 12-digit Aadhar number',
+                loginSuccess: 'Login successful! Redirecting...',
+                registrationSuccess: 'Registration successful! Redirecting...',
+                loggingIn: 'Logging in...',
+                registering: 'Creating account...',
+                userLogin: 'User Login',
+                userRegister: 'Create Account',
+                loginSubtitle: 'Enter your details to access your account',
+                registerSubtitle: 'Enter your details to create a new account',
+                loginButton: 'Login to Dashboard',
+                registerButton: 'Create Account',
+                switchToRegister: 'Create account',
+                switchToLogin: 'Already have account? Login',
+                newUser: 'New user?',
+                existingUser: 'Already registered?'
+            },
+            hi: {
+                fillAllFields: 'कृपया सभी फ़ील्ड भरें',
+                validEmail: 'कृपया एक वैध ईमेल पता दर्ज करें',
+                validPhone: 'कृपया 10 अंकों का वैध फोन नंबर दर्ज करें',
+                validAadhar: 'कृपया 12 अंकों का वैध आधार नंबर दर्ज करें',
+                loginSuccess: 'लॉगिन सफल! रिडायरेक्ट कर रहे हैं...',
+                registrationSuccess: 'पंजीकरण सफल! रिडायरेक्ट कर रहे हैं...',
+                loggingIn: 'लॉगिन हो रहे हैं...',
+                registering: 'खाता बना रहे हैं...',
+                userLogin: 'उपयोगकर्ता लॉगिन',
+                userRegister: 'खाता बनाएं',
+                loginSubtitle: 'अपने खाते तक पहुंचने के लिए अपना विवरण दर्ज करें',
+                registerSubtitle: 'नया खाता बनाने के लिए अपना विवरण दर्ज करें',
+                loginButton: 'डैशबोर्ड में लॉगिन करें',
+                registerButton: 'खाता बनाएं',
+                switchToRegister: 'खाता बनाएं',
+                switchToLogin: 'पहले से खाता है? लॉगिन करें',
+                newUser: 'नए उपयोगकर्ता?',
+                existingUser: 'पहले से पंजीकृत हैं?'
+            }
+        };
+        
+        // Toggle between login and registration (make it global)
+        window.toggleAuthMode = function toggleAuthMode() {
+            console.log('Toggle called, current mode:', isRegistrationMode ? 'registration' : 'login');
+            
+            isRegistrationMode = !isRegistrationMode;
+            console.log('New mode:', isRegistrationMode ? 'registration' : 'login');
+            
+            const toggleBtn = document.getElementById('toggleAuth');
+            const formTitle = document.getElementById('formTitle');
+            const formSubtitle = document.getElementById('formSubtitle');
+            const submitBtn = document.getElementById('submitBtn');
+            const submitIcon = document.getElementById('submitIcon');
+            const submitText = document.getElementById('submitText');
+            const toggleText = document.getElementById('toggleLabel');
+            
+            console.log('Elements found:', {
+                toggleBtn: !!toggleBtn,
+                formTitle: !!formTitle,
+                formSubtitle: !!formSubtitle,
+                submitBtn: !!submitBtn,
+                submitIcon: !!submitIcon,
+                submitText: !!submitText,
+                toggleText: !!toggleText
+            });
+            
+            // Get form fields
+            const fullNameGroup = document.getElementById('fullNameGroup');
+            const emailGroup = document.getElementById('emailGroup');
+            const districtGroup = document.getElementById('districtGroup');
+            const fullNameInput = document.getElementById('fullName');
+            const emailInput = document.getElementById('email');
+            const districtInput = document.getElementById('district');
+            
+            console.log('Form fields found:', {
+                fullNameGroup: !!fullNameGroup,
+                emailGroup: !!emailGroup,
+                districtGroup: !!districtGroup,
+                fullNameInput: !!fullNameInput,
+                emailInput: !!emailInput,
+                districtInput: !!districtInput
+            });
+            
+            try {
+                if (isRegistrationMode) {
+                    // Switch to registration mode
+                    console.log('Switching to registration mode');
+                    
+                    if (formTitle) formTitle.textContent = translations[currentLanguage].userRegister;
+                    if (formSubtitle) formSubtitle.textContent = translations[currentLanguage].registerSubtitle;
+                    if (submitText) submitText.textContent = translations[currentLanguage].registerButton;
+                    if (submitIcon) submitIcon.className = 'fas fa-user-plus';
+                    if (toggleBtn) toggleBtn.textContent = translations[currentLanguage].switchToLogin;
+                    if (toggleText) toggleText.textContent = translations[currentLanguage].existingUser;
+                    
+                    // Show registration fields
+                    if (fullNameGroup) {
+                        console.log('Showing full name field, current classes:', fullNameGroup.className);
+                        fullNameGroup.classList.add('show');
+                        console.log('After adding show class:', fullNameGroup.className);
+                        if (fullNameInput) fullNameInput.required = true;
+                    } else {
+                        console.error('fullNameGroup not found!');
+                    }
+                    if (emailGroup) {
+                        console.log('Showing email field, current classes:', emailGroup.className);
+                        emailGroup.classList.add('show');
+                        console.log('After adding show class:', emailGroup.className);
+                        if (emailInput) emailInput.required = true;
+                    } else {
+                        console.error('emailGroup not found!');
+                    }
+                    if (districtGroup) {
+                        console.log('Showing district field, current classes:', districtGroup.className);
+                        districtGroup.classList.add('show');
+                        console.log('After adding show class:', districtGroup.className);
+                        if (districtInput) districtInput.required = true;
+                    } else {
+                        console.error('districtGroup not found!');
+                    }
+                
+                    // Focus on first field for registration
+                    setTimeout(() => {
+                        if (fullNameInput) {
+                            fullNameInput.focus();
+                        }
+                    }, 100);
+                } else {
+                    // Switch to login mode
+                    console.log('Switching to login mode');
+                    
+                    if (formTitle) formTitle.textContent = translations[currentLanguage].userLogin;
+                    if (formSubtitle) formSubtitle.textContent = translations[currentLanguage].loginSubtitle;
+                    if (submitText) submitText.textContent = translations[currentLanguage].loginButton;
+                    if (submitIcon) submitIcon.className = 'fas fa-sign-in-alt';
+                    if (toggleBtn) toggleBtn.textContent = translations[currentLanguage].switchToRegister;
+                    if (toggleText) toggleText.textContent = translations[currentLanguage].newUser;
+                    
+                    // Hide registration fields
+                    if (fullNameGroup) {
+                        console.log('Hiding full name field, current classes:', fullNameGroup.className);
+                        fullNameGroup.classList.remove('show');
+                        console.log('After removing show class:', fullNameGroup.className);
+                        if (fullNameInput) {
+                            fullNameInput.required = false;
+                            fullNameInput.value = '';
+                        }
+                    }
+                    if (emailGroup) {
+                        console.log('Hiding email field, current classes:', emailGroup.className);
+                        emailGroup.classList.remove('show');
+                        console.log('After removing show class:', emailGroup.className);
+                        if (emailInput) {
+                            emailInput.required = false;
+                            emailInput.value = '';
+                        }
+                    }
+                    if (districtGroup) {
+                        console.log('Hiding district field, current classes:', districtGroup.className);
+                        districtGroup.classList.remove('show');
+                        console.log('After removing show class:', districtGroup.className);
+                        if (districtInput) {
+                            districtInput.required = false;
+                            districtInput.value = '';
+                        }
+                    }
+                    
+                    // Focus on phone for login
+                    setTimeout(() => {
+                        const phoneInput = document.getElementById('phoneNumber');
+                        if (phoneInput) {
+                            phoneInput.focus();
+                        }
+                    }, 100);
+                }
+            } catch (error) {
+                console.error('Error in toggleAuthMode:', error);
+            }
+        };
+        
+        // Alternative direct function assignment for testing
+        window.testToggle = function() {
+            console.log('Test toggle called!');
+            const fullNameGroup = document.getElementById('fullNameGroup');
+            if (fullNameGroup) {
+                fullNameGroup.style.display = fullNameGroup.style.display === 'flex' ? 'none' : 'flex';
+                console.log('Toggled display to:', fullNameGroup.style.display);
+            }
+        };
+        
+        // Test Supabase connection
+        window.testSupabase = async function() {
+            if (!supabase) {
+                console.log('❌ Supabase not initialized');
+                return;
+            }
+            
+            console.log('🧪 Testing Supabase connection...');
+            
+            // Try to query a common table name
+            const commonTableNames = ['users', 'user', 'citizens', 'profiles', 'accounts'];
+            
+            for (let tableName of commonTableNames) {
+                try {
+                    console.log(`🔍 Trying table: ${tableName}`);
+                    const { data, error } = await supabase
+                        .from(tableName)
+                        .select('*')
+                        .limit(1);
+                    
+                    if (!error) {
+                        console.log(`✅ Found table: ${tableName}`);
+                        console.log('📊 Sample data structure:', data);
+                        console.log(`\n📋 To use this table, update your code:\n.from('${tableName}')`);                     
+                        return;
+                    }
+                } catch (err) {
+                    console.log(`❌ ${tableName}: ${err.message}`);
+                }
+            }
+            
+            console.log('❓ Could not find common table names. Please check your Supabase table editor.');
+        };
+        
+        // Switch language function (make it global)
+        window.switchLanguage = function switchLanguage(lang) {
+            console.log('Switching language to:', lang);
+            currentLanguage = lang;
+            
+            // Update button states
+            const englishBtn = document.getElementById('englishBtn');
+            const hindiBtn = document.getElementById('hindiBtn');
+            
+            if (englishBtn && hindiBtn) {
+                englishBtn.classList.toggle('active', lang === 'en');
+                hindiBtn.classList.toggle('active', lang === 'hi');
+            }
+            
+            // Update all translatable elements
+            const elements = document.querySelectorAll('[data-en][data-hi]');
+            console.log('Found translatable elements:', elements.length);
+            
+            elements.forEach(element => {
+                const text = element.getAttribute('data-' + lang);
+                if (text) {
+                    element.textContent = text;
+                    
+                    // Apply Hindi font class if switching to Hindi
+                    if (lang === 'hi') {
+                        element.classList.add('hindi-font');
+                    } else {
+                        element.classList.remove('hindi-font');
+                    }
+                }
+            });
+            
+            // Update form placeholders
+            const inputs = document.querySelectorAll('[data-placeholder-en][data-placeholder-hi]');
+            inputs.forEach(input => {
+                const placeholder = input.getAttribute('data-placeholder-' + lang);
+                if (placeholder) {
+                    input.placeholder = placeholder;
+                }
+            });
+            
+            // Update toggle button text if in registration mode
+            if (isRegistrationMode) {
+                const toggleBtn = document.getElementById('toggleAuth');
+                const toggleText = document.getElementById('toggleLabel');
+                if (toggleBtn && toggleText) {
+                    toggleBtn.textContent = translations[lang].switchToLogin;
+                    toggleText.textContent = translations[lang].existingUser;
+                }
+            }
+            
+            // Store language preference
+            localStorage.setItem('preferredLanguage', lang);
+        }
+        
+        // Handle both login and registration
+        function handleUserAuth(event) {
+            event.preventDefault();
+            
+            // Get form data based on mode
+            const formData = {
+                phoneNumber: document.getElementById('phoneNumber').value.trim(),
+                aadharNumber: document.getElementById('aadharNumber').value.trim()
+            };
+            
+            // Add registration-specific fields if in registration mode
+            if (isRegistrationMode) {
+                formData.fullName = document.getElementById('fullName').value.trim();
+                formData.email = document.getElementById('email').value.trim();
+                formData.district = document.getElementById('district').value.trim();
+            }
+            
+            // Validation based on mode
+            if (isRegistrationMode) {
+                // Registration validation - check all fields
+                if (!formData.fullName || !formData.email || !formData.district || !formData.phoneNumber || !formData.aadharNumber) {
+                    alert(translations[currentLanguage].fillAllFields);
+                    return;
+                }
+                
+                // Email validation for registration
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+                    alert(translations[currentLanguage].validEmail);
+                    return;
+                }
+                
+                // District validation for registration
+                if (!formData.district) {
+                    alert('Please select your district');
+                    return;
+                }
+            } else {
+                // Login validation - only phone and aadhar
+                if (!formData.phoneNumber || !formData.aadharNumber) {
+                    alert(translations[currentLanguage].fillAllFields);
+                    return;
+                }
+            }
+            
+            // Common validations
+            // Phone validation
+            if (!/^\d{10}$/.test(formData.phoneNumber)) {
+                alert(translations[currentLanguage].validPhone);
+                return;
+            }
+            
+            // Aadhar validation
+            if (!/^\d{12}$/.test(formData.aadharNumber)) {
+                alert(translations[currentLanguage].validAadhar);
+                return;
+            }
+            
+            // Show loading
+            const submitBtn = document.querySelector('button[type="submit"]');
+            const loadingText = isRegistrationMode ? translations[currentLanguage].registering : translations[currentLanguage].loggingIn;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + loadingText;
+            submitBtn.disabled = true;
+            
+            // Handle database operations
+            if (isRegistrationMode) {
+                // Registration - save to database
+                saveUserToDatabase(formData)
+                    .then(result => {
+                        submitBtn.disabled = false;
+                        if (result.success) {
+                            alert(translations[currentLanguage].registrationSuccess);
+                            localStorage.setItem('isUserLoggedIn', 'true');
+                            localStorage.setItem('userLoginData', JSON.stringify(result.data));
+                            window.location.href = 'index.html';
+                        } else {
+                            alert('Registration failed: ' + result.error);
+                            submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> ' + translations[currentLanguage].registerButton;
+                        }
+                    })
+                    .catch(err => {
+                        submitBtn.disabled = false;
+                        alert('Registration error: ' + err.message);
+                        submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> ' + translations[currentLanguage].registerButton;
+                    });
+            } else {
+                // Login - check in database
+                loginUser(formData)
+                    .then(result => {
+                        submitBtn.disabled = false;
+                        if (result.success) {
+                            alert(translations[currentLanguage].loginSuccess);
+                            localStorage.setItem('isUserLoggedIn', 'true');
+                            localStorage.setItem('userLoginData', JSON.stringify(result.data));
+                            window.location.href = 'index.html';
+                        } else {
+                            alert('Login failed: ' + result.error);
+                            submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ' + translations[currentLanguage].loginButton;
+                        }
+                    })
+                    .catch(err => {
+                        submitBtn.disabled = false;
+                        alert('Login error: ' + err.message);
+                        submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ' + translations[currentLanguage].loginButton;
+                    });
+            }
+        }
+        
+        // Initialize login page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Supabase
+            initializeSupabase();
+            
+            // Check if already logged in
+            if (localStorage.getItem('isUserLoggedIn') === 'true') {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Load preferred language
+            const savedLanguage = localStorage.getItem('preferredLanguage') || 'en';
+            switchLanguage(savedLanguage);
+            
+            // Format inputs
+            const phoneInput = document.getElementById('phoneNumber');
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function() {
+                    this.value = this.value.replace(/\D/g, '');
+                });
+            }
+            
+            const aadharInput = document.getElementById('aadharNumber');
+            if (aadharInput) {
+                aadharInput.addEventListener('input', function() {
+                    this.value = this.value.replace(/\D/g, '');
+                });
+            }
+            
+            // Focus first visible input (phone for login)
+            // phoneInput is already declared above, so we can reuse it
+            if (phoneInput) {
+                phoneInput.focus();
+            }
+            
+            // Debug: Test toggle function
+            console.log('Toggle function available:', typeof toggleAuthMode);
+            console.log('Window toggle function available:', typeof window.toggleAuthMode);
+            console.log('Switch language function available:', typeof switchLanguage);
+            console.log('Window switch language function available:', typeof window.switchLanguage);
+            console.log('Registration fields found:', {
+                fullNameGroup: !!document.getElementById('fullNameGroup'),
+                emailGroup: !!document.getElementById('emailGroup')
+            });
+            
+            // Test the toggle function immediately
+            console.log('Testing toggle function...');
+            // Uncomment next line to auto-test: toggleAuthMode();
+        });
+    </script>
+</body>
+</html>
