@@ -278,3 +278,4 @@ This platform represents a modern approach to civic engagement, connecting citiz
 
 *For technical integration details, see `SUPABASE_INTEGRATION.md` for complete database setup and API documentation.*
 Author - Deepanshu
+mapfixed
